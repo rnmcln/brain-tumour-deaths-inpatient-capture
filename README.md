@@ -65,7 +65,7 @@ figures/     Figures 1–3 (PDF, PNG)
 
 ## Citation
 
-See `CITATION.cff`. Archived at Zenodo: DOI to be added on release.
+See `CITATION.cff`. Archived at Zenodo: [10.5281/zenodo.25217666](https://doi.org/10.5281/zenodo.25217666) (all versions); version 1.0.0 is [10.5281/zenodo.25217667](https://doi.org/10.5281/zenodo.25217667).
 
 ## Licence
 
