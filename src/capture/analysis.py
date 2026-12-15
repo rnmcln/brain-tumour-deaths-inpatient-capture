@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from . import data
-from .config import (AGE_BAND_ORDER, COMPARATORS, EARLY, PANDEMIC_YEARS, REFERENCE,
+from .config import (AGE_BAND_ORDER, COMPARATORS, INEK_AGE_CLASSES, EARLY, PANDEMIC_YEARS, REFERENCE,
                      REFERENCE_SENSITIVITY, RESULTS, STUDY_YEARS, TABLES, ANY_DX_SITES)
 from .models import annual_percent_change, poisson_offset_trend, predict_ratio
 
@@ -373,6 +373,33 @@ def table2(comp, disp) -> pd.DataFrame:
     return t2.sort_values("ratio_p_pooled").reset_index(drop=True)
 
 
+def overlap_2019_2022() -> dict:
+    """Fatal C71 episodes in any diagnosis position, 2019-2022, split at 18 years.
+
+    For comparison with an earlier analysis of the same data years restricted to patients aged
+    18 years or over (Fink et al. 2024). The under-18 count uses the seven InEK age classes
+    below 18 years, reconstructed from the Info-register percentages of the HP, SDX and OVL
+    queries (Ha = HP + SDX - OVL within each class).
+    """
+    under18 = INEK_AGE_CLASSES[:INEK_AGE_CLASSES.index("18-29")]
+    log = data.inek_log()
+    rows = []
+    for y in range(2019, 2023):
+        r = {"year": y}
+        for q in ("HP", "SDX", "OVL"):
+            rec = log[(log["run"] == 1) & (log["quantity"] == q) & (log["data_year"] == y)].iloc[0]
+            cls = data.inek_class_counts(rec)
+            r[q] = int(rec["n"])
+            r[q + "_under18"] = int(sum(cls[c] for c in under18))
+        r["Ha"] = r["HP"] + r["SDX"] - r["OVL"]
+        r["Ha_under18"] = r["HP_under18"] + r["SDX_under18"] - r["OVL_under18"]
+        r["Ha_18plus"] = r["Ha"] - r["Ha_under18"]
+        rows.append(r)
+    df = pd.DataFrame(rows)
+    return {"by_year": df.to_dict(orient="records"), "Ha": int(df.Ha.sum()),
+            "Ha_under18": int(df.Ha_under18.sum()), "Ha_18plus": int(df.Ha_18plus.sum())}
+
+
 def run() -> dict:
     TABLES.mkdir(parents=True, exist_ok=True)
     for f in TABLES.glob("*.csv"):
@@ -473,6 +500,7 @@ def run() -> dict:
     if inter is not None:
         out["intersection_registers"] = inter.to_dict(orient="records")
     out["bladder_check"] = bladder_check(disp)
+    out["overlap_2019_2022"] = overlap_2019_2022()
     lg7 = lg[lg.run == 7]
     out["palliative_recheck"] = {
         "n_queries": int(len(lg7)),

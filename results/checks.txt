@@ -10,3 +10,4 @@ PASS  any-diagnosis counts nested for all sites with secondary-diagnosis extract
 PASS  pooled age-band denominators equal the pooled national total
 PASS  strict re-check of the C71 palliative-code queries, 2019-2024 (12 queries), reproduces every run-4 count
 PASS  C67: annual 2023 data and within-year 2024 delivery within 3% of hospital-diagnosis discharges; 96% of the 2025 annual-versus-within-year deficit lies in DRGs L20B and L20C
+PASS  Fatal any-diagnosis C71 episodes aged 18 or over, 2019-2022: 6,129 (matches the published adult counts in every year); under 18: 132

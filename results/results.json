@@ -1534,6 +1534,61 @@
   "hospice_per_100_annual_full": 0.5676485726,
   "hospice_per_100_within_year": 0.3995312167
  },
+ "overlap_2019_2022": {
+  "by_year": [
+   {
+    "year": 2019,
+    "HP": 1297,
+    "HP_under18": 37,
+    "SDX": 719,
+    "SDX_under18": 19,
+    "OVL": 329,
+    "OVL_under18": 12,
+    "Ha": 1687,
+    "Ha_under18": 44,
+    "Ha_18plus": 1643
+   },
+   {
+    "year": 2020,
+    "HP": 1116,
+    "HP_under18": 23,
+    "SDX": 666,
+    "SDX_under18": 15,
+    "OVL": 293,
+    "OVL_under18": 12,
+    "Ha": 1489,
+    "Ha_under18": 26,
+    "Ha_18plus": 1463
+   },
+   {
+    "year": 2021,
+    "HP": 1106,
+    "HP_under18": 27,
+    "SDX": 656,
+    "SDX_under18": 12,
+    "OVL": 284,
+    "OVL_under18": 6,
+    "Ha": 1478,
+    "Ha_under18": 33,
+    "Ha_18plus": 1445
+   },
+   {
+    "year": 2022,
+    "HP": 1276,
+    "HP_under18": 25,
+    "SDX": 625,
+    "SDX_under18": 13,
+    "OVL": 294,
+    "OVL_under18": 9,
+    "Ha": 1607,
+    "Ha_under18": 29,
+    "Ha_18plus": 1578
+   }
+  ],
+  "Ha": 6261,
+  "Ha_under18": 132,
+  "Ha_18plus": 6129
+ },
  "palliative_recheck": {
   "n_queries": 12,
   "identical_to_run4": true,

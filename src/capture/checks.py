@@ -130,4 +130,14 @@ def run(t: pd.DataFrame, age: pd.DataFrame, rep: pd.DataFrame, agr: pd.DataFrame
     done.append(f"C67: annual 2023 data and within-year 2024 delivery within 3% of hospital-diagnosis "
                 f"discharges; {100 * l20 / deficit:.0f}% of the 2025 annual-versus-within-year deficit "
                 "lies in DRGs L20B and L20C")
+
+    # 13. Fatal any-diagnosis C71 episodes aged 18 or over, 2019-2022, reproduce the annual counts
+    # published for adults by Fink et al. (J Neurooncol 2024;167:323-338, Table 1).
+    from .analysis import overlap_2019_2022
+    ov = overlap_2019_2022()
+    published = {2019: 1643, 2020: 1463, 2021: 1445, 2022: 1578}
+    for r in ov["by_year"]:
+        _req(r["Ha_18plus"] == published[r["year"]], f"{r['year']}: adult Ha differs from published count")
+    done.append(f"Fatal any-diagnosis C71 episodes aged 18 or over, 2019-2022: {ov['Ha_18plus']:,} "
+                f"(matches the published adult counts in every year); under 18: {ov['Ha_under18']}")
     return done

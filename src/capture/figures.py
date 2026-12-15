@@ -1,4 +1,4 @@
-"""Figures 1-3. Greyscale with one muted accent; no titles or legends inside the figures."""
+"""Figures 1-3. Greyscale; no titles or legends inside the figures; panel letters in upper case."""
 
 import os
 
@@ -12,7 +12,7 @@ import pandas as pd
 
 from .config import AGE_BAND_ORDER, FIGURES, REFERENCE, STUDY_YEARS
 
-ACCENT = "#4C6A92"      # muted blue: section 21 (DRG) data
+ACCENT = "#262626"      # near-black: section 21 (DRG) data and brain (C71)
 GREY = "#6B6B6B"        # hospital-diagnosis statistics
 LIGHT = "#A8A8A8"
 SIZES = (8, 7, 7)       # base, annotation, tick (pt) at final print width
@@ -36,7 +36,7 @@ def style():
 
 
 def _letter(ax, s):
-    ax.text(-0.16, 1.04, s, transform=ax.transAxes, fontsize=SIZES[0] + 1, va="bottom", ha="left")
+    ax.text(-0.16, 1.04, s.upper(), transform=ax.transAxes, fontsize=SIZES[0] + 1, va="bottom", ha="left")
 
 
 def _save(fig, name):
@@ -130,11 +130,13 @@ def figure2(age: pd.DataFrame):
 
 
 def figure3(comp: pd.DataFrame, pooled: pd.DataFrame):
-    """Principal-diagnosis ratio by cancer site, annual values and pooled 2019-2025."""
+    """A principal-diagnosis ratio by site, annual and pooled; B principal and any-diagnosis
+    ratios, pooled, for the sites with secondary-diagnosis counts."""
     style()
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 3.4),
+                                 gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.75})
     order = pooled.sort_values("ratio_p_pooled")["site"].tolist()
     labels = {r.site: f"{r.label} ({r.site})" for r in pooled.itertuples()}
-    fig, ax = plt.subplots(figsize=(3.5, 3.4))
     for i, s in enumerate(order):
         c = ACCENT if s == "C71" else "black"
         yy = comp[comp.site == s]
@@ -156,10 +158,36 @@ def figure3(comp: pd.DataFrame, pooled: pd.DataFrame):
     ax.set_yticklabels([labels[s] for s in order])
     for tl, s in zip(ax.get_yticklabels(), order):
         if s == "C71":
-            tl.set_color(ACCENT)
+            tl.set_fontweight("bold")
     ax.set_xlim(15, 52)
     ax.set_ylim(-0.9, len(order) - 0.4)
-    ax.set_xlabel("Fatal episodes per 100 certified deaths\n(principal diagnosis, same three-digit rubric)")
+    ax.set_xlabel("Fatal episodes per 100 certified deaths\n(principal diagnosis)")
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
+    _letter(ax, "a")
+
+    anyd = (comp[comp["Ha"].notna()].groupby("site")[["H", "Ha", "D"]].sum()
+            .assign(p=lambda x: 100 * x.H / x.D, a=lambda x: 100 * x.Ha / x.D).sort_values("p"))
+    for i, (s, r) in enumerate(anyd.iterrows()):
+        c = ACCENT if s == "C71" else "black"
+        bx.plot([r.p, r.a], [i, i], color=LIGHT, lw=1.0, zorder=1)
+        bx.plot(r.p, i, "o", color=c, ms=4, mfc=c if s == "C71" else "white", mew=0.8, zorder=2)
+        bx.plot(r.a, i, "s", color=c, ms=4, mfc="white", mew=0.8, zorder=2)
+        bx.text(r.p - 1.6, i, f"{r.p:.1f}", va="center", ha="right", fontsize=SIZES[1], color=c)
+        bx.text(r.a + 1.6, i, f"{r.a:.1f}", va="center", ha="left", fontsize=SIZES[1], color=c)
+    n = len(anyd)
+    top = anyd.iloc[-1]
+    bx.text(top.p, n - 0.45, "principal", fontsize=SIZES[1] - 1, color=GREY, ha="center", va="bottom")
+    bx.text(top.a, n - 0.45, "any position", fontsize=SIZES[1] - 1, color=GREY, ha="center", va="bottom")
+    bx.set_yticks(range(n))
+    bx.set_yticklabels([labels[s] for s in anyd.index])
+    for tl, s in zip(bx.get_yticklabels(), anyd.index):
+        if s == "C71":
+            tl.set_fontweight("bold")
+    bx.set_xlim(10, 62)
+    bx.set_ylim(-0.6, n - 0.05)
+    bx.set_xlabel("Fatal episodes per 100 certified deaths\n(diagnosis position)")
+    bx.spines["left"].set_visible(False)
+    bx.tick_params(axis="y", length=0)
+    _letter(bx, "b")
     _save(fig, "Fig3")
