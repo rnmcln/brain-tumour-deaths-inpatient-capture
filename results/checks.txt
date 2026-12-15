@@ -1,7 +1,7 @@
 PASS  144 logged queries: age-class percentages sum to 100 +/- 0.09
 PASS  subset ordering holds in every year (overlap <= Hp, SDX; Hp <= Ha; PAL <= Hp)
 PASS  second extraction reproduces Hp, SDX and overlap in all 7 years
-PASS  age-band counts recovered from percentages reproduce yearly totals within 2
+PASS  age-band counts recovered from percentages reproduce yearly totals exactly
 PASS  cause-of-death age bands and sexes add to the annual C71 totals; five-year groups differ from the published total by at most 2 deaths (suppressed or perturbed cells below age 50)
 PASS  section 21 Hp within 1.7% of hospital-diagnosis deaths in 5 years
 PASS  pooled age-band denominators equal the pooled national total

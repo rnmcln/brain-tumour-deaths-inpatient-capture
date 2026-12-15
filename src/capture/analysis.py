@@ -279,6 +279,15 @@ def run() -> dict:
         "study_max": float(us.loc[us.index >= min(STUDY_YEARS), "share_C71_9"].max())}
     out["table2"] = t2.to_dict(orient="records")
     out["sensitivity"] = sens.reset_index().to_dict(orient="records")
+    # Random variation of an annual ratio, treating H_p as Poisson with D fixed.
+    hw = 1.96 * np.sqrt(t["Hp"]) / t["D"]
+    out["poisson_halfwidth_C_L"] = {"min": float(hw.min()), "max": float(hw.max()),
+                                    "relative_min": float((hw / t["C_L"]).min()),
+                                    "relative_max": float((hw / t["C_L"]).max())}
+    d = sens["C_L_C71"] - sens["C_L_C70_C72"]
+    out["sensitivity_summary"] = {"diff_min": float(d.min()), "diff_max": float(d.max()),
+                                  "share_min": float(sens["C71_share_of_group"].min()),
+                                  "share_max": float(sens["C71_share_of_group"].max())}
     RESULTS.mkdir(exist_ok=True)
     def tidy(o):
         # round floats to 10 significant digits so that the file is identical across platforms

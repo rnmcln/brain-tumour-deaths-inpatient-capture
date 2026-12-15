@@ -43,8 +43,8 @@ def run(t: pd.DataFrame, age: pd.DataFrame, rep: pd.DataFrame) -> list[str]:
     for q in ("HP", "SDX", "OVL"):
         a = data.inek_age_counts(q).groupby("year")["n"].sum()
         tot = data.inek_counts(1)[q].reindex(a.index)
-        _req((a - tot).abs().max() <= 2, f"{q}: age-band counts differ from total by >2")
-    done.append("age-band counts recovered from percentages reproduce yearly totals within 2")
+        _req((a - tot).abs().max() == 0, f"{q}: age-band counts differ from total")
+    done.append("age-band counts recovered from percentages reproduce yearly totals exactly")
 
     # 5. Cause-of-death age/sex table adds to the published annual C71 total.
     raw = data.c71_deaths_age_sex()

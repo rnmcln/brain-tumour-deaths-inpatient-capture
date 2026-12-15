@@ -778,5 +778,17 @@
    "C_L_C71": 0.2194585448,
    "C_L_C70_C72": 0.2163830497
   }
- ]
+ ],
+ "poisson_halfwidth_C_L": {
+  "min": 0.0109753988,
+  "max": 0.01204040048,
+  "relative_min": 0.05388602512,
+  "relative_max": 0.05893570837
+ },
+ "sensitivity_summary": {
+  "diff_min": 0.002566723831,
+  "diff_max": 0.003628383989,
+  "share_min": 0.9834135014,
+  "share_max": 0.9866603144
+ }
 }
