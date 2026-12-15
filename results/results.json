@@ -296,6 +296,11 @@
    2023
   ]
  },
+ "sex_share_sum": {
+  "n_queries": 123,
+  "min": 99.92,
+  "max": 100.0
+ },
  "replication": {
   "run1_run2_agree": true,
   "run4_ovl_agree": true,

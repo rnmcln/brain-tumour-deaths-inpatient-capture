@@ -411,6 +411,10 @@ def run() -> dict:
         "gbe_genesis_deaths_identical": bool(agr["deaths_equal"].all()),
         "gbe_genesis_years": [int(agr.index.min()), int(agr.index.max())],
     }
+    lg = data.inek_log()
+    sx = lg.dropna(subset=["female_pct"])
+    out["sex_share_sum"] = {"n_queries": int(len(sx)), "min": float((sx.male_pct + sx.female_pct).min()),
+                            "max": float((sx.male_pct + sx.female_pct).max())}
     out["replication"] = {
         "run1_run2_agree": bool(rep[["HP_agree", "SDX_agree", "OVL_agree"]].all().all()),
         "run4_ovl_agree": bool(rep["OVL_run4_agree"].all()),
