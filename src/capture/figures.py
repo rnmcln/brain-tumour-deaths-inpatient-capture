@@ -1,7 +1,10 @@
 """Figures 1-3. Greyscale with one muted accent; no titles or legends inside the figures."""
 
+import os
+
 import matplotlib
 
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1765756800")  # fixed timestamp for reproducible EPS/PDF
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
