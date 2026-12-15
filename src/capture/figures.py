@@ -12,8 +12,8 @@ import pandas as pd
 
 from .config import AGE_BAND_ORDER, FIGURES, REFERENCE, STUDY_YEARS
 
-ACCENT = "#262626"      # near-black: section 21 (DRG) data and brain (C71)
-GREY = "#6B6B6B"        # hospital-diagnosis statistics
+ACCENT = "#262626"      # near-black: section 21 billing data and brain (C71)
+GREY = "#6B6B6B"        # hospital discharge statistics
 LIGHT = "#A8A8A8"
 SIZES = (8, 7, 7)       # base, annotation, tick (pt) at final print width
 YLAB = "Fatal inpatient episodes per 100\ncertified C71 deaths"
@@ -65,9 +65,9 @@ def figure1(t: pd.DataFrame, lr: pd.DataFrame, D: pd.Series):
     a.set_xticks([2000, 2005, 2010, 2015, 2020, 2025])
     a.set_ylabel(YLAB)
     a.set_xlabel("Year")
-    a.text(2018.3, 29.4, "DRG data,\nany diagnosis", fontsize=SIZES[1], color=ACCENT, ha="left", va="bottom")
-    a.text(2018.3, 16.6, "DRG data, principal\ndiagnosis", fontsize=SIZES[1], color=ACCENT, ha="left", va="bottom")
-    a.text(2005.6, 24.4, "Hospital-diagnosis statistics,\nprincipal diagnosis",
+    a.text(2018.3, 29.4, "Billing data,\nany diagnosis", fontsize=SIZES[1], color=ACCENT, ha="left", va="bottom")
+    a.text(2018.3, 16.6, "Billing data, principal\ndiagnosis", fontsize=SIZES[1], color=ACCENT, ha="left", va="bottom")
+    a.text(2004.0, 24.4, "Hospital discharge statistics,\nprincipal diagnosis",
            fontsize=SIZES[1], color=GREY, ha="left", va="bottom")
     a.text(2003.0, 16.6, "Reference trend 2004–2019\n(dashed: extrapolated)", fontsize=SIZES[1],
            color=GREY, ha="left", va="bottom")
