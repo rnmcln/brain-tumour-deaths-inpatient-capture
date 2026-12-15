@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
-title: "Malignant brain tumour deaths in German inpatient records: data and code"
+title: "Malignant brain tumour mortality in Germany: death certificates and inpatient discharge records (data and code)"
 authors:
   - family-names: "Lawson McLean"
     given-names: "Aaron"
@@ -12,7 +12,7 @@ authors:
     given-names: "Christian"
   - family-names: "Kamp"
     given-names: "Marcel A."
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-15"
 license: MIT
 repository-code: "https://github.com/rnmcln/brain-tumour-deaths-inpatient-capture"

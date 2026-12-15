@@ -8,29 +8,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-from capture import analysis, checks, figures  # noqa: E402
-from capture.config import RESULTS  # noqa: E402
+from capture import analysis, checks, data, figures  # noqa: E402
+from capture.config import RESULTS, STUDY_YEARS  # noqa: E402
 
 
 def main():
     out = analysis.run()
-    t = analysis.annual_capture()
-    lr, _ = analysis.long_run()
-    age, _, _ = analysis.age_sex_capture()
+    t = analysis.annual()
+    lr, _, _ = analysis.long_run()
+    a = analysis.age_sex()
     rep = analysis.replication()
+    agr = analysis.gbe_genesis_agreement()
     comp = analysis.comparators()
-    pooled = comp.groupby(["site", "label"])[["H", "D"]].sum().reset_index()
-    pooled["C_L"] = pooled["H"] / pooled["D"]
+    disp = analysis.comparator_dispositions(max(STUDY_YEARS))
+    t2 = analysis.table2(comp, disp)
 
-    passed = checks.run(t, age, rep)
+    passed = checks.run(t, a["age"], rep, agr, disp, comp)
     (RESULTS / "checks.txt").write_text("\n".join("PASS  " + p for p in passed) + "\n")
     for p in passed:
         print("PASS ", p)
 
-    from capture import data
     figures.figure1(t, lr, data.c71_deaths())
-    figures.figure2(age)
-    figures.figure3(comp, pooled)
+    figures.figure2(a["age"])
+    figures.figure3(comp, t2)
     print("written: results/results.json, results/tables/*.csv, figures/Fig1-3")
     return out
 

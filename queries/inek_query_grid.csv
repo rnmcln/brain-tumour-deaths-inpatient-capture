@@ -1,10 +1,22 @@
-quantity,principal_diagnosis,secondary_diagnosis,discharge_reason,procedure,data_years
-ALL,C71.0-C71.9,,any,,2019-2025
-HP,C71.0-C71.9,,07 Tod,,2019-2025
-SDX,,C71.0-C71.9,07 Tod,,2019-2025
-OVL,C71.0-C71.9,C71.0-C71.9,07 Tod,,2019-2025
-PAL,C71.0-C71.9,,07 Tod,8-982.0-8-982.3; 8-98e.0-8-98e.3,2019-2025
-HOSP,C71.0-C71.9,,11 Entlassung in ein Hospiz,,2019-2025
-COMP_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,07 Tod,,2019-2025
-COMP_PAL_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,07 Tod,8-982.0-8-982.3; 8-98e.0-8-98e.3,2025
-COMP_HOSP_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,11 Entlassung in ein Hospiz,,2025
+quantity,run,principal_diagnosis,secondary_diagnosis,discharge_reason,procedure,care_type,data_years
+ALL,1,C71.0-C71.9,,any,,any,2019-2025
+HP,1 2,C71.0-C71.9,,07 Tod,,any,2019-2025
+SDX,1 2,,C71.0-C71.9,07 Tod,,any,2019-2025
+OVL,1 2 4,C71.0-C71.9,C71.0-C71.9,07 Tod,,any,2019-2025
+PAL,1,C71.0-C71.9,,07 Tod,8-982 or 8-98e (all subcodes),any,2019-2025
+HOSP,1 4,C71.0-C71.9,,11 Entlassung in ein Hospiz,,any,2019-2025
+ALLFULL,4,C71.0-C71.9,,any,,Hauptabteilung or Belegabteilung,2019-2025
+ALLTS,4,C71.0-C71.9,,any,,Teilstationär,2019-2025
+HPFULL,4,C71.0-C71.9,,07 Tod,,Hauptabteilung or Belegabteilung,2019-2025
+HOSPFULL,4,C71.0-C71.9,,11 Entlassung in ein Hospiz,,Hauptabteilung or Belegabteilung,2019-2025
+PAL982,4,C71.0-C71.9,,07 Tod,8-982 (all subcodes),any,2019-2025
+PAL98E,4,C71.0-C71.9,,07 Tod,8-98e (all subcodes),any,2019-2025
+PAL98H,4,C71.0-C71.9,,07 Tod,8-98h (all subcodes),any,2019-2025
+PALU,4,C71.0-C71.9,,07 Tod,"8-982, 8-98e or 8-98h (all subcodes)",any,2019-2025
+COMP_<code>,2 5,all subcodes of the comparator rubric,,07 Tod,,any,2019-2025
+COMP_PAL_<code> / COMP_HOSP_<code>,3,all subcodes of the comparator rubric,,07 / 11,8-982 or 8-98e,any,2025
+COMP_ALLFULL_<code>,5,all subcodes of the comparator rubric,,any,,Hauptabteilung or Belegabteilung,2025
+COMP_HOSPFULL_<code>,5,all subcodes of the comparator rubric,,11 Entlassung in ein Hospiz,,Hauptabteilung or Belegabteilung,2025
+COMP_PAL982/PAL98E/PAL98H/PALU_<code>,5,all subcodes of the comparator rubric,,07 Tod,as for C71,any,2025
+COMP_SDX_<code>,6,,all subcodes of C25 C34 or C61,07 Tod,,any,2019-2025
+COMP_OVL_<code>,6,all subcodes of C25 C34 or C61,same rubric,07 Tod,,any,2019-2025

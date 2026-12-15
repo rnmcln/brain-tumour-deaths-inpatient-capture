@@ -16,60 +16,93 @@ def _req(cond, msg):
         raise CheckFailed(msg)
 
 
-def run(t: pd.DataFrame, age: pd.DataFrame, rep: pd.DataFrame) -> list[str]:
+def run(t: pd.DataFrame, age: pd.DataFrame, rep: pd.DataFrame, agr: pd.DataFrame,
+        disp: pd.DataFrame, comp_table: pd.DataFrame) -> list[str]:
     done = []
     log = data.inek_log()
 
     # 1. Info-register age distributions sum to 100 within rounding (16 values at 2 dp).
-    bad = log[(log["age_pct_sum"] - 100).abs() > 0.09]
+    a = log[log["age_pct_sum"].notna()]
+    bad = a[(a["age_pct_sum"] - 100).abs() > 0.09]
     _req(bad.empty, f"age distributions not summing to 100: {bad.query_id.tolist()}")
-    done.append(f"{len(log)} logged queries: age-class percentages sum to 100 +/- 0.09")
+    done.append(f"{len(a)} logged queries with an age distribution: class percentages sum to 100 +/- 0.09")
 
-    # 2. Subset ordering within each year.
-    _req((t["overlap"] <= t["secondary_any"]).all(), "overlap exceeds secondary-diagnosis deaths")
-    _req((t["overlap"] <= t["Hp"]).all(), "overlap exceeds principal-diagnosis deaths")
+    # 2. Nesting of the section 21 counts within each year.
+    _req((t["Hps"] <= t["Hs"]).all() and (t["Hps"] <= t["Hp"]).all(), "intersection exceeds a marginal")
     _req((t["Hp"] <= t["Ha"]).all(), "Ha below Hp")
-    _req((t["Hp"] <= t["episodes_principal"]).all(), "deaths exceed episodes")
-    _req((t["palliative_deaths"] <= t["Hp"]).all(), "palliative deaths exceed deaths")
-    _req(((t["C_L"] > 0) & (t["C_U"] < 1)).all(), "capture outside (0,1)")
-    done.append("subset ordering holds in every year (overlap <= Hp, SDX; Hp <= Ha; PAL <= Hp)")
+    _req((t["Hp_full"] <= t["episodes_full"]).all(), "fatal episodes exceed episodes")
+    _req((t["episodes_full"] + t["episodes_partial"] <= t["episodes_all_types"]).all(),
+         "full plus partial episodes exceed all episodes")
+    for c in ("PAL982", "PAL98E", "PAL98H"):
+        _req((t[c] <= t["PALU"]).all(), f"{c} exceeds the union")
+    _req((t["PALU"] <= t[["PAL982", "PAL98E", "PAL98H"]].sum(axis=1)).all(), "union exceeds sum of families")
+    _req((t["PAL_982_or_98e_july_definition"] <= t["PALU"]).all(), "earlier palliative definition exceeds union")
+    _req((t["PALU"] <= t["Hp"]).all(), "palliative deaths exceed deaths")
+    _req((disp["PALU"] <= disp["H"]).all() and (disp["hospice"] <= disp["episodes_full"]).all(),
+         "comparator dispositions not nested")
+    done.append("nesting holds in every year (H_ps <= H_p, H_s; H_p <= H_a; each OPS family <= union <= "
+                "sum of families <= H_p; full + partial episodes <= all episodes)")
 
-    # 3. Independent second extraction reproduces the C71 death counts.
-    agree = rep.filter(like="_agree")
-    _req(agree.all().all(), f"two extractions disagree:\n{rep[~agree.all(axis=1)]}")
-    done.append(f"second extraction reproduces Hp, SDX and overlap in all {len(rep)} years")
+    # 3. Repeated extractions.
+    _req(rep[["HP_agree", "SDX_agree", "OVL_agree"]].all().all(), "runs 1 and 2 disagree")
+    _req(rep["OVL_run4_agree"].all(), f"third extraction of H_ps disagrees:\n{rep}")
+    gap = (rep["HP_run1"] - rep["HP_full_run4"])
+    _req((gap >= 0).all() and gap.max() <= 2, f"fully inpatient fatal episodes differ from H_p: {gap.to_dict()}")
+    done.append(f"H_p, H_s and H_ps agree between two independent extractions in all {len(rep)} years; "
+                "a third extraction of H_ps agrees in all years; fully inpatient fatal episodes equal H_p "
+                f"in {int((gap == 0).sum())} years and differ by {int(gap.max())} otherwise")
 
-    # 4. Age-band counts recovered from percentages add back to the totals.
+    # 4. Age reconstruction: each class within 0.25 of an integer and classes add to n.
+    worst = 0.0
     for q in ("HP", "SDX", "OVL"):
-        a = data.inek_age_counts(q).groupby("year")["n"].sum()
-        tot = data.inek_counts(1)[q].reindex(a.index)
-        _req((a - tot).abs().max() == 0, f"{q}: age-band counts differ from total")
-    done.append("age-band counts recovered from percentages reproduce yearly totals exactly")
+        for _, r in log[(log.run == 1) & (log.quantity == q)].iterrows():
+            res = data.inek_class_residual(r)
+            worst = max(worst, res)
+            _req(res <= 0.25, f"{r.query_id}: class count {res:.3f} from an integer")
+            _req(sum(data.inek_class_counts(r).values()) == r["n"], f"{r.query_id}: classes do not add to n")
+    done.append(f"age classes recovered from percentages lie within {worst:.3f} of an integer and add "
+                "exactly to each fatal-episode total")
 
-    # 5. Cause-of-death age/sex table adds to the published annual C71 total.
+    # 5. Cause-of-death age and sex table.
     raw = data.c71_deaths_age_sex()
     cod = data.c71_deaths_by_band()
     D = data.c71_deaths()
     gaps = []
     for y in STUDY_YEARS:
         tot = cod[(cod.year == y) & (cod.sex == "total")]["deaths"].sum()
-        m = cod[(cod.year == y) & (cod.sex == "male")]["deaths"].sum()
-        f = cod[(cod.year == y) & (cod.sex == "female")]["deaths"].sum()
         _req(tot == D[y], f"{y}: age bands sum to {tot}, annual total {D[y]}")
-        _req(m + f == tot, f"{y}: male+female {m + f} != total {tot}")
         r = raw[(raw.year == y) & (raw.sex == "total") & ~raw.age_group.isin(["all", "unknown"])]
-        gaps.append(abs(int(D[y]) - int(r["deaths"].fillna(0).sum())))
-    _req(max(gaps) <= 5, f"five-year groups differ from published totals by up to {max(gaps)}")
-    done.append("cause-of-death age bands and sexes add to the annual C71 totals; "
-                f"five-year groups differ from the published total by at most {max(gaps)} deaths "
-                "(suppressed or perturbed cells below age 50)")
+        gaps.append(int(D[y]) - int(r["deaths"].fillna(0).sum()))
+        n_sup = int(r["deaths"].isna().sum())
+        _req(n_sup <= 1, f"{y}: {n_sup} suppressed cells")
+    _req(max(abs(g) for g in gaps) <= 5, f"five-year groups differ from totals by {gaps}")
+    done.append("published five-year groups differ from the annual C71 totals by "
+                f"{min(gaps)} to {max(gaps)} deaths (only the under-1 group is suppressed); "
+                "the under-50 band is defined as the residual")
 
-    # 6. External agreement: section 21 Hp vs hospital-diagnosis statistics.
-    dd = t["destatis_pct_diff"].dropna()
-    _req((dd.abs() < 3).all(), f"section 21 and Destatis differ by >3%: {dd.to_dict()}")
-    done.append(f"section 21 Hp within {dd.abs().max():.1f}% of hospital-diagnosis deaths in {len(dd)} years")
+    # 6. Hospital-diagnosis statistics: the GENESIS cube reproduces the GBE-Bund series exactly.
+    _req(agr["deaths_equal"].all(), "GENESIS and GBE-Bund hospital deaths differ")
+    done.append(f"GENESIS cube 23131BJ013 reproduces the GBE-Bund C71 hospital deaths exactly, "
+                f"{agr.index.min()}-{agr.index.max()}")
 
-    # 7. Pooled age table reproduces pooled totals.
-    _req(abs(age["D"].sum() - D.reindex(STUDY_YEARS).sum()) == 0, "age table D total mismatch")
+    # 7. Hospital-diagnosis statistics against section 21 principal-diagnosis deaths.
+    dd = t["destatis_pct_diff_vs_inek"].dropna()
+    _req((dd.abs() < 3).all(), f"section 21 and hospital-diagnosis deaths differ by >3%: {dd.to_dict()}")
+    done.append(f"hospital-diagnosis C71 deaths within {dd.abs().max():.1f}% of section 21 H_p in "
+                f"{len(dd)} years")
+
+    # 7b. Comparator fatal episodes against the hospital-diagnosis statistics, every site and year.
+    comp = comp_table
+    cd = 100 * (comp["H_destatis"] - comp["H"]) / comp["H"]
+    _req((cd.abs() < 3).all(), f"comparator deaths differ from hospital-diagnosis statistics: "
+         f"{comp.loc[cd.abs() >= 3, ['site', 'year', 'H', 'H_destatis']].to_dict('records')}")
+    done.append(f"principal-diagnosis fatal episodes for all {comp.site.nunique()} sites within "
+                f"{cd.abs().max():.1f}% of the hospital-diagnosis statistics in every year")
+    sub = comp[comp.Hps.notna()]
+    _req((sub["Hps"] <= sub["Hs"]).all() and (sub["Hps"] <= sub["H"]).all(), "any-diagnosis counts not nested")
+    done.append("any-diagnosis counts nested for all sites with secondary-diagnosis extraction")
+
+    # 8. Pooled age table reproduces pooled totals.
+    _req(age["D"].sum() == D.reindex(STUDY_YEARS).sum(), "age table D total mismatch")
     done.append("pooled age-band denominators equal the pooled national total")
     return done

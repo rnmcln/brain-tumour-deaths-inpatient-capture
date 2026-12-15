@@ -1,7 +1,10 @@
-PASS  144 logged queries: age-class percentages sum to 100 +/- 0.09
-PASS  subset ordering holds in every year (overlap <= Hp, SDX; Hp <= Ha; PAL <= Hp)
-PASS  second extraction reproduces Hp, SDX and overlap in all 7 years
-PASS  age-band counts recovered from percentages reproduce yearly totals exactly
-PASS  cause-of-death age bands and sexes add to the annual C71 totals; five-year groups differ from the published total by at most 2 deaths (suppressed or perturbed cells below age 50)
-PASS  section 21 Hp within 1.7% of hospital-diagnosis deaths in 5 years
+PASS  335 logged queries with an age distribution: class percentages sum to 100 +/- 0.09
+PASS  nesting holds in every year (H_ps <= H_p, H_s; H_p <= H_a; each OPS family <= union <= sum of families <= H_p; full + partial episodes <= all episodes)
+PASS  H_p, H_s and H_ps agree between two independent extractions in all 7 years; a third extraction of H_ps agrees in all years; fully inpatient fatal episodes equal H_p in 6 years and differ by 1 otherwise
+PASS  age classes recovered from percentages lie within 0.064 of an integer and add exactly to each fatal-episode total
+PASS  published five-year groups differ from the annual C71 totals by 0 to 2 deaths (only the under-1 group is suppressed); the under-50 band is defined as the residual
+PASS  GENESIS cube 23131BJ013 reproduces the GBE-Bund C71 hospital deaths exactly, 2000-2023
+PASS  hospital-diagnosis C71 deaths within 2.3% of section 21 H_p in 7 years
+PASS  principal-diagnosis fatal episodes for all 12 sites within 2.3% of the hospital-diagnosis statistics in every year
+PASS  any-diagnosis counts nested for all sites with secondary-diagnosis extraction
 PASS  pooled age-band denominators equal the pooled national total

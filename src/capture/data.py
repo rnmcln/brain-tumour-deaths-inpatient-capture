@@ -24,23 +24,35 @@ def inek_counts(run: int = 1) -> pd.DataFrame:
 def inek_age_counts(quantity: str, run: int = 1) -> pd.DataFrame:
     """Counts by harmonised age band, recovered from the Info-register percentages.
 
-    The register prints each class share to two decimals; with cohorts of a few
-    hundred to a few thousand episodes, n * pct / 100 recovers an integer count to
-    within 0.5, so rounding returns the exact count.
+    The register prints each of the sixteen class shares to two decimals. Each class
+    count is recovered as round(n * pct / 100) before the classes are summed into bands;
+    checks.py verifies that every class value lies within 0.25 of an integer and that the
+    recovered classes add to n exactly, which holds for the fatal-episode queries
+    (n below about 1,700, so one count corresponds to at least 0.06 percentage points).
     """
     log = inek_log()
     rows = log[(log["run"] == run) & (log["quantity"] == quantity)]
     out = []
     for _, r in rows.iterrows():
-        pct = [float(x) for x in str(r["age16"]).split("|")]
-        if len(pct) != len(INEK_AGE_CLASSES):
-            raise ValueError(f"{r['query_id']}: {len(pct)} age classes")
-        cls = dict(zip(INEK_AGE_CLASSES, pct))
+        cls = inek_class_counts(r)
         for band, members in AGE_BANDS.items():
-            share = sum(cls[m] for m in members)
             out.append({"year": int(r["data_year"]), "age_band": band,
-                        "n": int(round(r["n"] * share / 100.0))})
+                        "n": int(sum(cls[m] for m in members))})
     return pd.DataFrame(out)
+
+
+def inek_class_counts(r) -> dict:
+    pct = [float(x) for x in str(r["age16"]).split("|")]
+    if len(pct) != len(INEK_AGE_CLASSES):
+        raise ValueError(f"{r['query_id']}: {len(pct)} age classes")
+    return {c: int(round(r["n"] * p / 100.0)) for c, p in zip(INEK_AGE_CLASSES, pct)}
+
+
+def inek_class_residual(r) -> float:
+    """Largest distance of a recovered class count from the nearest integer."""
+    pct = np.array([float(x) for x in str(r["age16"]).split("|")])
+    v = r["n"] * pct / 100.0
+    return float(np.abs(v - np.round(v)).max())
 
 
 def inek_sex_counts(quantity: str, run: int = 1) -> pd.DataFrame:
@@ -52,6 +64,17 @@ def inek_sex_counts(quantity: str, run: int = 1) -> pd.DataFrame:
         out.append({"year": int(r["data_year"]), "sex": "male", "n": male})
         out.append({"year": int(r["data_year"]), "sex": "female", "n": int(r["n"]) - male})
     return pd.DataFrame(out)
+
+
+def july_log() -> pd.DataFrame:
+    """Counts from the first extraction (July 2026), superseded; kept to document the revision."""
+    return pd.read_csv(DATA / "inek" / "extraction_july2026_summary.csv").set_index("year")
+
+
+def intersection_registers():
+    """Secondary-diagnosis register read on the fatal principal-C71 query (C71 subcode rows)."""
+    f = DATA / "inek" / "intersection_registers.csv"
+    return pd.read_csv(f) if f.exists() else None
 
 
 def c71_deaths() -> pd.Series:
@@ -90,8 +113,25 @@ def c71_subcodes() -> pd.DataFrame:
     return pd.read_csv(DATA / "destatis" / "c71_cause_of_death_subcodes.csv")
 
 
-def c71_hospital_diagnosis() -> pd.DataFrame:
+def c71_hospital_diagnosis_gbe() -> pd.DataFrame:
+    """Principal-diagnosis C71 discharges and deaths from GBE-Bund, 2000-2023 (July 2026 extraction)."""
     return pd.read_csv(DATA / "destatis" / "c71_hospital_diagnosis.csv").set_index("year")
+
+
+def hospital_diagnosis() -> pd.DataFrame:
+    """Hospital-diagnosis statistics (GENESIS cube 23131BJ013): discharges and in-hospital
+    deaths by principal diagnosis (three-digit ICD-10), 2000-2025."""
+    return pd.read_csv(DATA / "destatis" / "hospital_diagnosis_genesis_23131.csv")
+
+
+def c71_hospital_diagnosis() -> pd.DataFrame:
+    h = hospital_diagnosis()
+    return h[h.icd == "C71"].set_index("year")[["discharges", "deaths"]]
+
+
+def c71_hospital_sex_age() -> pd.DataFrame:
+    """C71 principal-diagnosis discharges and deaths by sex and age group (cube 23131BJ016)."""
+    return pd.read_csv(DATA / "destatis" / "c71_hospital_diagnosis_sex_age_genesis.csv")
 
 
 def comparator_deaths() -> pd.DataFrame:

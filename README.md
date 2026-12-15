@@ -1,22 +1,22 @@
-# Malignant brain tumour deaths in German inpatient records
+# Malignant brain tumour mortality in Germany: death certificates and inpatient discharge records
 
-Data and code for a study of how many national deaths from malignant neoplasm of brain (ICD-10 C71) in Germany appear as C71-coded deaths in acute inpatient records, 2000 to 2025.
+Data and code for a comparison of deaths certified with malignant neoplasm of brain (ICD-10 C71) as underlying cause with fatal inpatient discharge episodes coded C71 in Germany, 2000 to 2025.
 
 ## Question
 
-German cause-of-death statistics count every death by underlying cause but do not report place of death by cause. Hospital data (the hospital-diagnosis statistics and the nationwide §21 KHEntgG inpatient data) record deaths only when they occur during an acute admission. The study compares the two to measure how much of national C71 mortality is visible in inpatient records, how this has changed since 2000, how it varies by age and sex, and how it compares with nine common cancers.
+German cause-of-death statistics count deaths by underlying cause; hospital data record an episode as fatal only when the patient dies during an acute admission. The study compares the number of fatal inpatient episodes coded C71 with the number of deaths certified to C71, by year, age, sex and against eleven other cancer sites, and describes two coded dispositions of C71 admissions: palliative complex-treatment codes and discharge to an inpatient hospice.
 
 ## Measures
 
-The sources are not linked at person level. For each year:
+The sources are not linked. For each year:
 
-- D: national deaths with C71 as underlying cause (persons)
-- H_p: in-hospital deaths (discharge reason 07) with C71 as principal diagnosis (episodes)
-- H_s: in-hospital deaths with C71 as a secondary diagnosis
-- H_ps: in-hospital deaths with C71 in both roles
-- H_a = H_p + H_s − H_ps: in-hospital deaths with any C71 code, each counted once
+- D: deaths certified with C71 as underlying cause (persons)
+- H_p: fatal discharge episodes (discharge reason 07) with C71 as principal diagnosis
+- H_s: fatal episodes with C71 as a secondary diagnosis
+- H_ps: fatal episodes with C71 in both roles
+- H_a = H_p + H_s − H_ps: fatal episodes with C71 in any diagnosis position
 
-The lower and upper capture measures are C_L = H_p / D and C_U = H_a / D. They describe the visibility of C71 mortality in inpatient records and are not estimates of the share of deaths occurring in hospital.
+The principal-diagnosis ratio is 100 × H_p / D and the any-diagnosis ratio 100 × H_a / D, both expressed as fatal episodes per 100 certified deaths. They are ratios of separately enumerated counts, not proportions of decedents, and can in principle exceed 100.
 
 ## Data
 
@@ -25,12 +25,17 @@ The lower and upper capture measures are C_L = H_p / D and C_U = H_a / D. They d
 | `data/destatis/c71_cause_of_death.csv` | C71 underlying-cause deaths, 1998–2025 | GBE-Bund, table "Sterbefälle, Sterbeziffern (ab 1998)" |
 | `data/destatis/c71_cause_of_death_subcodes.csv` | C71.0–C71.9 deaths, 1998–2024 | as above |
 | `data/destatis/c71_cause_of_death_age_sex.csv` | C71 deaths by sex and five-year age group, 2019–2025 (empty cells: suppressed) | as above |
-| `data/destatis/c71_hospital_diagnosis.csv` | Discharges, deaths and length of stay, principal diagnosis C71, 2000–2023 | GBE-Bund, table "Diagnosedaten der Krankenhäuser ab 2000" |
-| `data/destatis/comparator_cause_of_death.csv` | Underlying-cause deaths for nine comparator sites, 2019–2025 | GENESIS-Online 23211-0001 |
-| `data/eurostat/c70_c72_deaths.csv` | Deaths from C70–C72, Germany | Eurostat hlth_cd_aro |
-| `data/inek/extraction_log.csv` | One row per executed InEK DatenBrowser query (144 queries) with count, sex share, length of stay and age-class percentages | InEK DatenBrowser, §21 KHEntgG data years 2019–2025 |
+| `data/destatis/comparator_cause_of_death.csv` | Underlying-cause deaths for eleven comparator sites, 2019–2025 | GENESIS-Online 23211-0001 |
+| `data/destatis/hospital_diagnosis_genesis_23131.csv` | Discharges and in-hospital deaths by three-digit principal diagnosis (C15–C72 sites used), 2000–2025 | GENESIS-Online cube 23131BJ013 |
+| `data/destatis/c71_hospital_diagnosis_sex_age_genesis.csv` | As above for C71 by sex and age group | GENESIS-Online cube 23131BJ016 |
+| `data/destatis/c71_hospital_diagnosis.csv` | C71 discharges and deaths, 2000–2023, first extraction (July 2026); used only to confirm that the GENESIS cube reproduces the series | GBE-Bund, table "Diagnosedaten der Krankenhäuser ab 2000" |
+| `data/eurostat/c70_c72_deaths.csv` | Deaths from C70–C72, Germany, 2011–2023 | Eurostat hlth_cd_aro |
+| `data/inek/extraction_log.csv` | One row per accepted InEK DatenBrowser query: filters, count, sex share, length of stay, age-class percentages | InEK DatenBrowser, §21 KHEntgG data years 2019–2025 |
+| `data/inek/intersection_registers.csv` | C71 subcode rows of the diagnosis registers read on the fatal principal-C71 and both-role queries | as above |
+| `data/inek/extraction_july2026_summary.csv` | C71 counts from the first (superseded) extraction, kept to document the revision | as above |
+| `data/CHECKSUMS.sha256` | SHA-256 of every committed input file | |
 
-Destatis and GBE-Bund data are published under the Data licence Germany – attribution – version 2.0 (dl-de/by-2-0), Eurostat data under the Eurostat reuse policy. The InEK DatenBrowser has no programming interface; queries were entered in the web interface and every execution is logged. `queries/inek_query_grid.csv` lists the filter combination for each quantity. Run 1 of the log is the primary extraction; run 2 repeats the principal, secondary and both-role death counts for every year and adds the comparator deaths; run 3 adds the comparator palliative and hospice counts for 2025.
+Destatis and GBE-Bund data are published under the Data licence Germany – attribution – version 2.0 (dl-de/by-2-0), Eurostat data under the Eurostat reuse policy. The InEK DatenBrowser has no programming interface; queries were entered in the web interface and every accepted execution is logged. `queries/inek_query_grid.csv` lists the filters for each quantity and the runs in which it was extracted. Runs 1 and 2 are two independent extractions of the C71 counts and comparator deaths; run 3 adds comparator palliative and hospice counts for 2025 under the first definition; run 4 adds fully inpatient episode counts, separate OPS families (8-982, 8-98e, 8-98h) and a third extraction of H_ps; run 5 adds comparator episode denominators and OPS families for 2025 and two further comparator sites; run 6 adds any-diagnosis counts for pancreas, lung and prostate. A query was accepted only when the number of codes selected in each field equalled the number of codes the interface offered for that rubric.
 
 ## Reproducing the results
 
@@ -41,16 +46,16 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This writes `results/results.json`, the tables in `results/tables/`, the acceptance checks in `results/checks.txt` and Figures 1–3 in `figures/`. The run is deterministic and takes a few seconds.
+This writes `results/results.json`, the tables in `results/tables/`, the acceptance checks in `results/checks.txt` and Figures 1–3 in `figures/` (PDF, EPS, PNG; TIFF is written but not committed). The run is deterministic and takes a few seconds.
 
-`scripts/fetch_genesis.py` downloads the comparator table from GENESIS-Online again (a free account token is needed) and reports any value that differs from the committed file.
+`scripts/fetch_genesis.py` downloads the GENESIS-Online inputs again (a free account token is needed) and reports any value that differs from the committed files.
 
 ## Methods in brief
 
-- Long-run series: quasi-Poisson log-linear model of in-hospital deaths with log D as offset, fitted for 2004–2019 (G-DRG reimbursement mandatory from 2004) and extended to 2020–2023, with delta-method intervals for observed-to-expected ratios (`src/capture/models.py`).
-- Age and sex: counts recovered from the two-decimal percentages of the DatenBrowser Info register and harmonised with five-year cause-of-death groups into six bands; national deaths below 50 years are the all-ages total minus the groups from 50 years, which absorbs suppressed cells.
-- Comparators: same three-digit code in numerator and denominator.
-- Checks (`src/capture/checks.py`): age percentages sum to 100, subset ordering of all counts, exact agreement of the two extractions, age-band totals, agreement of §21 and hospital-diagnosis death counts within 3%.
+- Long-run series: quasi-Poisson log-linear model of in-hospital deaths with log D as offset, fitted for 2004–2019 and extrapolated to 2020–2025, with delta-method intervals for observed-to-expected ratios; sensitivity fits for 2006–2019, 2010–2019 and 2004–2018 (`src/capture/models.py`, `src/capture/analysis.py`).
+- Age and sex: §21 counts recovered from the two-decimal percentages of the Info register, class by class, and harmonised with five-year cause-of-death groups into six bands; the cause-of-death band below 50 years is the all-ages total minus the groups from 50 years. Age-standardised sex comparison uses the hospital-diagnosis statistics, which provide deaths by sex and age jointly.
+- Comparators: every cancer site reported as a single three-digit rubric in the cause-of-death short list with at least 30,000 certified deaths in 2019–2025; same rubric in numerator and denominator.
+- Checks (`src/capture/checks.py`): age percentages, nesting of all counts, agreement of repeated extractions, exact age reconstruction, GBE-Bund against GENESIS, and agreement of §21 and hospital-diagnosis fatal episodes for every site and year within 3%.
 
 ## Layout
 
@@ -60,12 +65,12 @@ queries/     InEK query grid
 src/capture/ configuration, data loading, models, analysis, checks, figures
 scripts/     data re-download
 results/     outputs of run_all.py
-figures/     Figures 1–3 (PDF, PNG)
+figures/     Figures 1–3
 ```
 
 ## Citation
 
-See `CITATION.cff`. Archived at Zenodo: [10.5281/zenodo.25217666](https://doi.org/10.5281/zenodo.25217666) (all versions); version 1.0.0 is [10.5281/zenodo.25217667](https://doi.org/10.5281/zenodo.25217667).
+See `CITATION.cff`. Archived at Zenodo: [10.5281/zenodo.25217666](https://doi.org/10.5281/zenodo.25217666) (all versions).
 
 ## Licence
 
