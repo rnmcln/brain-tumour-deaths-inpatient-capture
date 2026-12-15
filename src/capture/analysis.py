@@ -304,13 +304,39 @@ def comparator_dispositions(year: int) -> pd.DataFrame:
     hd = data.hospital_diagnosis()
     hd = hd[hd.year == year].set_index("icd")
     p["destatis_discharges"] = p["site"].map(hd["discharges"])
-    p["episodes_pct_diff_destatis"] = 100 * (p["destatis_discharges"] - p["episodes_full"]) / p["episodes_full"]
+    # Percentage by which the DRG-data episode count falls below (+) or exceeds (-) the
+    # hospital-diagnosis discharge count, relative to the hospital-diagnosis count.
+    p["episodes_pct_below_destatis"] = 100 * (p["destatis_discharges"] - p["episodes_full"]) / p["destatis_discharges"]
     p["live_full"] = p["episodes_full"] - p["H"]
     p["hospice_per_100_episodes"] = 100 * p["hospice"] / p["episodes_full"]
     p["hospice_per_100_live"] = 100 * p["hospice"] / p["live_full"]
     for c in ("PAL982", "PAL98E", "PAL98H", "PALU"):
         p[c + "_per_100_H"] = 100 * p[c] / p["H"]
     return p
+
+
+def bladder_check(disp: pd.DataFrame) -> dict:
+    """Where the C67 episode deficit of the annual 2025 data set lies (Table S of Online Resource 1)."""
+    b = data.bladder_episode_check()["n"]
+    hd = data.hospital_diagnosis()
+    hd = hd[hd.icd == "C67"].set_index("year")["discharges"]
+    deficit = int(b["R8-2025W-C67_ALL"] - b["R8-2025-C67_ALL"])
+    l20 = int((b["R8-2025W-C67_L20B"] + b["R8-2025W-C67_L20C"]) - (b["R8-2025-C67_L20B"] + b["R8-2025-C67_L20C"]))
+    hosp = float(disp.set_index("site").loc["C67", "hospice"])
+    return {
+        "annual_2023": int(b["R8-2023-C67_ALL"]), "annual_2024": int(b["R8-2024-C67_ALL"]),
+        "annual_2025": int(b["R8-2025-C67_ALL"]), "annual_full_2025": int(b["R8-2025-C67_ALLFULL"]),
+        "within_2024": int(b["R8-2024W-C67_ALL"]), "within_2025": int(b["R8-2025W-C67_ALL"]),
+        "hyb_within_2025": int(b["R8-2025H-C67_ALL"]),
+        "destatis_2023": int(hd[2023]), "destatis_2024": int(hd[2024]), "destatis_2025": int(hd[2025]),
+        "pct_annual_2023_vs_destatis": float(100 * (b["R8-2023-C67_ALL"] - hd[2023]) / hd[2023]),
+        "pct_within_2024_vs_destatis": float(100 * (b["R8-2024W-C67_ALL"] - hd[2024]) / hd[2024]),
+        "pct_within_2025_vs_destatis": float(100 * (b["R8-2025W-C67_ALL"] - hd[2025]) / hd[2025]),
+        "pct_within_plus_hyb_2025_vs_destatis": float(100 * (b["R8-2025W-C67_ALL"] + b["R8-2025H-C67_ALL"] - hd[2025]) / hd[2025]),
+        "deficit_2025": deficit, "deficit_2025_L20BC": l20, "share_L20BC": float(l20 / deficit),
+        "hospice_per_100_annual_full": float(100 * hosp / b["R8-2025-C67_ALLFULL"]),
+        "hospice_per_100_within_year": float(100 * hosp / b["R8-2025W-C67_ALL"]),
+    }
 
 
 def sensitivity_c70_c72() -> pd.DataFrame:
@@ -446,6 +472,12 @@ def run() -> dict:
         "share_max": float(sens["C71_share_of_D_group"].max())}
     if inter is not None:
         out["intersection_registers"] = inter.to_dict(orient="records")
+    out["bladder_check"] = bladder_check(disp)
+    lg7 = lg[lg.run == 7]
+    out["palliative_recheck"] = {
+        "n_queries": int(len(lg7)),
+        "identical_to_run4": bool(all(_q(lg, r.quantity, r.data_year, run=4) == r.n for r in lg7.itertuples())),
+        "years": [int(lg7.data_year.min()), int(lg7.data_year.max())]}
     RESULTS.mkdir(exist_ok=True)
 
     def tidy(o):

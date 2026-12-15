@@ -1,4 +1,4 @@
-PASS  335 logged queries with an age distribution: class percentages sum to 100 +/- 0.09
+PASS  347 logged queries with an age distribution: class percentages sum to 100 +/- 0.09
 PASS  nesting holds in every year (H_ps <= H_p, H_s; H_p <= H_a; each OPS family <= union <= sum of families <= H_p; full + partial episodes <= all episodes)
 PASS  H_p, H_s and H_ps agree between two independent extractions in all 7 years; a third extraction of H_ps agrees in all years; fully inpatient fatal episodes equal H_p in 6 years and differ by 1 otherwise
 PASS  age classes recovered from percentages lie within 0.064 of an integer and add exactly to each fatal-episode total
@@ -8,3 +8,5 @@ PASS  hospital-diagnosis C71 deaths within 2.3% of section 21 H_p in 7 years
 PASS  principal-diagnosis fatal episodes for all 12 sites within 2.3% of the hospital-diagnosis statistics in every year
 PASS  any-diagnosis counts nested for all sites with secondary-diagnosis extraction
 PASS  pooled age-band denominators equal the pooled national total
+PASS  strict re-check of the C71 palliative-code queries, 2019-2024 (12 queries), reproduces every run-4 count
+PASS  C67: annual 2023 data and within-year 2024 delivery within 3% of hospital-diagnosis discharges; 96% of the 2025 annual-versus-within-year deficit lies in DRGs L20B and L20C

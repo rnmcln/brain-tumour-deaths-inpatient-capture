@@ -105,4 +105,29 @@ def run(t: pd.DataFrame, age: pd.DataFrame, rep: pd.DataFrame, agr: pd.DataFrame
     # 8. Pooled age table reproduces pooled totals.
     _req(age["D"].sum() == D.reindex(STUDY_YEARS).sum(), "age table D total mismatch")
     done.append("pooled age-band denominators equal the pooled national total")
+
+    # 11. Strict re-check of the C71 palliative-code queries (run 7) against run 4.
+    lg = data.inek_log()
+    r7 = lg[lg.run == 7]
+    _req(len(r7) == 12, f"expected 12 re-check queries, found {len(r7)}")
+    for r in r7.itertuples():
+        r4 = lg[(lg.run == 4) & (lg.quantity == r.quantity) & (lg.data_year == r.data_year)]
+        _req(len(r4) == 1 and int(r4.n.iloc[0]) == int(r.n), f"{r.query_id}: {r.n} differs from run 4")
+    done.append("strict re-check of the C71 palliative-code queries, 2019-2024 (12 queries), "
+                "reproduces every run-4 count")
+
+    # 12. C67 episode deficit of the annual 2025 data set lies in DRGs L20B and L20C.
+    b = data.bladder_episode_check()["n"]
+    _req(int(b["R8-2025-C67_ALLFULL"]) == int(disp.set_index("site").loc["C67", "episodes_full"]),
+         "bladder check and dispositions disagree on the 2025 fully inpatient count")
+    hd = data.hospital_diagnosis()
+    hd = hd[hd.icd == "C67"].set_index("year")["discharges"]
+    for k, y in (("R8-2023-C67_ALL", 2023), ("R8-2024W-C67_ALL", 2024)):
+        _req(abs(b[k] - hd[y]) / hd[y] <= 0.03, f"{k} not within 3% of hospital-diagnosis discharges")
+    deficit = b["R8-2025W-C67_ALL"] - b["R8-2025-C67_ALL"]
+    l20 = (b["R8-2025W-C67_L20B"] + b["R8-2025W-C67_L20C"]) - (b["R8-2025-C67_L20B"] + b["R8-2025-C67_L20C"])
+    _req(l20 / deficit >= 0.9, "C67 deficit not concentrated in L20B/L20C")
+    done.append(f"C67: annual 2023 data and within-year 2024 delivery within 3% of hospital-diagnosis "
+                f"discharges; {100 * l20 / deficit:.0f}% of the 2025 annual-versus-within-year deficit "
+                "lies in DRGs L20B and L20C")
     return done

@@ -11,8 +11,8 @@ HPFULL,4,C71.0-C71.9,,07 Tod,,Hauptabteilung or Belegabteilung,2019-2025
 HOSPFULL,4,C71.0-C71.9,,11 Entlassung in ein Hospiz,,Hauptabteilung or Belegabteilung,2019-2025
 PAL982,4,C71.0-C71.9,,07 Tod,8-982 (all subcodes),any,2019-2025
 PAL98E,4,C71.0-C71.9,,07 Tod,8-98e (all subcodes),any,2019-2025
-PAL98H,4,C71.0-C71.9,,07 Tod,8-98h (all subcodes),any,2019-2025
-PALU,4,C71.0-C71.9,,07 Tod,"8-982, 8-98e or 8-98h (all subcodes)",any,2019-2025
+PAL98H,4 7,C71.0-C71.9,,07 Tod,8-98h (all subcodes),any,2019-2025
+PALU,4 7,C71.0-C71.9,,07 Tod,"8-982, 8-98e or 8-98h (all subcodes)",any,2019-2025
 COMP_<code>,2 5,all subcodes of the comparator rubric,,07 Tod,,any,2019-2025
 COMP_PAL_<code> / COMP_HOSP_<code>,3,all subcodes of the comparator rubric,,07 / 11,8-982 or 8-98e,any,2025
 COMP_ALLFULL_<code>,5,all subcodes of the comparator rubric,,any,,Hauptabteilung or Belegabteilung,2025
@@ -20,3 +20,4 @@ COMP_HOSPFULL_<code>,5,all subcodes of the comparator rubric,,11 Entlassung in e
 COMP_PAL982/PAL98E/PAL98H/PALU_<code>,5,all subcodes of the comparator rubric,,07 Tod,as for C71,any,2025
 COMP_SDX_<code>,6,,all subcodes of C25 C34 or C61,07 Tod,,any,2019-2025
 COMP_OVL_<code>,6,all subcodes of C25 C34 or C61,same rubric,07 Tod,,any,2019-2025
+C67_ALL / C67_ALLFULL / C67_L20B / C67_L20C (bladder_episode_check.csv),8,C67.0-C67.9,,any,,any or Hauptabteilung or Belegabteilung,"2023-2025, annual and within-year DRG deliveries; within-year HYB delivery 2025"

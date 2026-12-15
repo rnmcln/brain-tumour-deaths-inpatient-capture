@@ -77,6 +77,11 @@ def intersection_registers():
     return pd.read_csv(f) if f.exists() else None
 
 
+def bladder_episode_check() -> pd.DataFrame:
+    """C67 episode counts from the annual data sets and the within-year deliveries (DRG and HYB)."""
+    return pd.read_csv(DATA / "inek" / "bladder_episode_check.csv").set_index("query_id")
+
+
 def c71_deaths() -> pd.Series:
     d = pd.read_csv(DATA / "destatis" / "c71_cause_of_death.csv")
     return d.set_index("year")["deaths"]

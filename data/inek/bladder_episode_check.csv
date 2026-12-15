@@ -1,0 +1,14 @@
+query_id,data_set,data_year,grouper_year,principal_dx,division,drg,n,extracted_on,note
+R8-2023-C67_ALL,Datenlieferung DRG 2023 gruppiert nach 2024,2023,2024,C67.0-C67.9 (10 codes),all,all,104188,2026-12-15,annual data set
+R8-2023-C67_ALLFULL,Datenlieferung DRG 2023 gruppiert nach 2024,2023,2024,C67.0-C67.9 (10 codes),"Hauptabteilung, Belegabteilung",all,102883,2026-12-15,annual data set
+R8-2024-C67_ALL,Datenlieferung DRG 2024 gruppiert nach 2025,2024,2025,C67.0-C67.9 (10 codes),all,all,38116,2026-12-15,annual data set
+R8-2024-C67_ALLFULL,Datenlieferung DRG 2024 gruppiert nach 2025,2024,2025,C67.0-C67.9 (10 codes),"Hauptabteilung, Belegabteilung",all,35626,2026-12-15,annual data set
+R8-2025-C67_ALL,Datenlieferung DRG 2025 gruppiert nach 2026,2025,2026,C67.0-C67.9 (10 codes),all,all,67617,2026-12-15,annual data set
+R8-2025-C67_ALLFULL,Datenlieferung DRG 2025 gruppiert nach 2026,2025,2026,C67.0-C67.9 (10 codes),"Hauptabteilung, Belegabteilung",all,66062,2026-12-15,annual data set; equals R5-2025-COMP_ALLFULL_C67
+R8-2025-C67_L20C,Datenlieferung DRG 2025 gruppiert nach 2026,2025,2026,C67.0-C67.9 (10 codes),all,L20C,21413,2026-12-15,DRG-Verteilung register of R8-2025-C67_ALL
+R8-2025-C67_L20B,Datenlieferung DRG 2025 gruppiert nach 2026,2025,2026,C67.0-C67.9 (10 codes),all,L20B,10990,2026-12-15,DRG-Verteilung register of R8-2025-C67_ALL
+R8-2024W-C67_ALL,Unterjährige Datenlieferung DRG Januar bis Dezember 2024,2024,2024,C67.0-C67.9 (10 codes),all,all,102997,2026-12-15,within-year delivery
+R8-2025W-C67_ALL,Unterjährige Datenlieferung DRG Januar bis Dezember 2025,2025,2025,C67.0-C67.9 (10 codes),all,all,93860,2026-12-15,within-year delivery
+R8-2025W-C67_L20C,Unterjährige Datenlieferung DRG Januar bis Dezember 2025,2025,2025,C67.0-C67.9 (10 codes),all,L20C,37144,2026-12-15,DRG-Verteilung register of R8-2025W-C67_ALL
+R8-2025W-C67_L20B,Unterjährige Datenlieferung DRG Januar bis Dezember 2025,2025,2025,C67.0-C67.9 (10 codes),all,L20B,20510,2026-12-15,DRG-Verteilung register of R8-2025W-C67_ALL
+R8-2025H-C67_ALL,Unterjährige Datenlieferung HYB Januar bis Dezember 2025,2025,2025,C67.0-C67.9 (10 codes),all,all,8801,2026-12-15,within-year Hybrid-DRG delivery
