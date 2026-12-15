@@ -1,0 +1,14 @@
+{
+  "title": "Malignant brain tumour deaths in German inpatient records: data and code",
+  "upload_type": "software",
+  "description": "Aggregate counts and analysis code for a national triangulation of cause-of-death statistics, hospital-diagnosis statistics and §21 KHEntgG inpatient data on malignant neoplasm of brain (ICD-10 C71) in Germany, 2000 to 2025.",
+  "creators": [
+    {"name": "Lawson McLean, Aaron", "orcid": "0000-0001-5528-6905", "affiliation": "Jena University Hospital, Friedrich Schiller University Jena"},
+    {"name": "Kahr, Julian", "affiliation": "Jena University Hospital, Friedrich Schiller University Jena"},
+    {"name": "Senft, Christian", "affiliation": "Jena University Hospital, Friedrich Schiller University Jena"},
+    {"name": "Kamp, Marcel A.", "affiliation": "Brandenburg Medical School Theodor Fontane"}
+  ],
+  "license": "MIT",
+  "keywords": ["brain neoplasms", "mortality", "administrative data", "Germany", "palliative care"],
+  "access_right": "open"
+}

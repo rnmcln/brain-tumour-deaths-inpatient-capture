@@ -1,0 +1,10 @@
+quantity,principal_diagnosis,secondary_diagnosis,discharge_reason,procedure,data_years
+ALL,C71.0-C71.9,,any,,2019-2025
+HP,C71.0-C71.9,,07 Tod,,2019-2025
+SDX,,C71.0-C71.9,07 Tod,,2019-2025
+OVL,C71.0-C71.9,C71.0-C71.9,07 Tod,,2019-2025
+PAL,C71.0-C71.9,,07 Tod,8-982.0-8-982.3; 8-98e.0-8-98e.3,2019-2025
+HOSP,C71.0-C71.9,,11 Entlassung in ein Hospiz,,2019-2025
+COMP_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,07 Tod,,2019-2025
+COMP_PAL_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,07 Tod,8-982.0-8-982.3; 8-98e.0-8-98e.3,2025
+COMP_HOSP_<code>,all subcodes of C16 C18 C22 C25 C34 C50 C61 C64 C67,,11 Entlassung in ein Hospiz,,2025
